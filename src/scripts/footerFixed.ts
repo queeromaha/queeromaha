@@ -17,8 +17,9 @@ function init() {
     if (!footer || typeof ResizeObserver === 'undefined') return
 
     const root = document.documentElement
-    const sync = () =>
+    const sync = () => {
         root.style.setProperty('--footer-height', `${footer.offsetHeight}px`)
+    }
 
     // Set the height before switching the footer to fixed, so the page never
     // renders without the space reserved for it.
