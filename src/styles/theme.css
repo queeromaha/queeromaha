@@ -51,6 +51,10 @@ main {
     }
     @media (max-width: 768px) {
         max-width: 100%;
+        /* width: 100% plus side margins overflows the viewport by the
+           margins' sum (a sideways scrollbar); auto lets the flex column
+           stretch main to fit between them. */
+        width: auto;
         margin: 0 0.5rem 0.5rem 0.5rem;
         padding: 1rem;
         border-radius: 8px;

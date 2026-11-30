@@ -376,6 +376,36 @@ test('footer stays pinned to the bottom of the viewport and never covers content
     const mainHeight = (await page.locator('main').boundingBox()).height
     expect(mainBottom + mainHeight).toBeLessThanOrEqual(footerTop + 1)
 })
+test('every tag filter pill, including Online, is visible without horizontal scroll', async ({
+    page,
+}) => {
+    // Regression test for #265: the tag row used to scroll sideways on
+    // narrow screens, which pushed the last pill ("Online") off-screen.
+    for (const width of [320, 360, 375, 412]) {
+        await page.setViewportSize({ width, height: 700 })
+        await page.goto('/social/')
+
+        const pills = page.locator('.filter-pills--tags .filter-pill')
+        const count = await pills.count()
+        expect(count).toBeGreaterThan(0)
+
+        for (let i = 0; i < count; i++) {
+            const box = await pills.nth(i).boundingBox()
+            const label = `pill ${i} at ${width}px`
+            expect(box.x, label).toBeGreaterThanOrEqual(0)
+            expect(box.x + box.width, label).toBeLessThanOrEqual(width)
+        }
+
+        await expect(
+            page.locator('.filter-pill[data-filter="online"]'),
+        ).toBeInViewport({ ratio: 1 })
+
+        const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - window.innerWidth,
+        )
+        expect(overflow, `page overflow at ${width}px`).toBeLessThanOrEqual(0)
+    }
+})
 
 test('item cards with a location show a location-dot icon', async ({
     page,
@@ -568,9 +598,9 @@ test('calendar box preview shows the next 3 upcoming events from the live feed, 
 
     const rows = page.locator('.calendar-preview-row')
     await expect(rows).toHaveCount(3)
-    await expect(rows.nth(0)).toHaveText(/Wed.*6:00\s?PM.*Support Group/)
-    await expect(rows.nth(1)).toHaveText(/Thu.*5:00\s?PM.*Game Night/)
-    await expect(rows.nth(2)).toHaveText(/Fri.*7:00\s?PM.*Drum Circle/)
+    await expect(rows.nth(0)).toHaveText(/Wed.*6:00s?PM.*Support Group/)
+    await expect(rows.nth(1)).toHaveText(/Thu.*5:00s?PM.*Game Night/)
+    await expect(rows.nth(2)).toHaveText(/Fri.*7:00s?PM.*Drum Circle/)
 })
 
 test('calendar box preview rows stay empty when the feed request fails', async ({
@@ -636,11 +666,7 @@ test('suggestion form shows inline confirmation without navigating', async ({
     // Regression: the text used to inherit the footer's near-white color
     // onto the light panel. It must meet WCAG AA against the panel.
     const ratio = await page.locator('.suggestion-thanks').evaluate((el) => {
-        const rgb = (c) =>
-            c
-                .match(/[\d.]+/g)
-                .slice(0, 3)
-                .map(Number)
+        const rgb = (c) => c.match(/[d.]+/g).slice(0, 3).map(Number)
         const lum = ([r, g, b]) =>
             [r, g, b]
                 .map((v) => {
