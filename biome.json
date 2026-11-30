@@ -9,5 +9,9 @@
             "!.astro",
             "!**/*.svg"
         ]
+    },
+    "yaml": {
+        "formatter": { "enabled": false },
+        "linter": { "enabled": false }
     }
 }
