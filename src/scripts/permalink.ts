@@ -113,14 +113,8 @@ function init() {
     if (!controls) return
 
     if (seed) {
-        new Promise((resolve) => {
-            setTimeout(resolve, 100)
-        }).then(() => {
-            const target = document.getElementById(
-                `${seed.category}-${seed.slug}`,
-            )
-            if (target) controls.activate(target, { scroll: true })
-        })
+        const target = document.getElementById(`${seed.category}-${seed.slug}`)
+        if (target) controls.activate(target, { scroll: true })
     }
 }
 
