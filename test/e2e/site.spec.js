@@ -186,8 +186,8 @@ test('none of the three footer panels stretch to the full footer width', async (
 }) => {
     await page.setViewportSize({ width: 1024, height: 768 })
     await page.goto('/social/')
-    // Scoped to the site footer specifically -- card renders its own
-    // light-DOM <footer part="footer">, so an unscoped `footer` locator
+    // Scoped to the site footer specifically -- Card.astro renders its own
+    // <footer class="card-footer"> per card, so an unscoped `footer` locator
     // matches every card on the page too.
     const footerWidth = (await page.getByRole('contentinfo').boundingBox())
         .width
