@@ -11,15 +11,12 @@ import Base from '#layouts/Base.astro'
 >
   <article class="legal-page">
     <Card class="legal-card">
-      <h2 slot="header">
-        <Icon
-          name="fa7-solid:shield-halved"
-          width="1.25em"
-          height="1.25em"
-          aria-hidden="true"
-        />
-        Privacy
-      </h2>
+      <Icon
+        name="fa7-solid:shield-halved"
+        aria-hidden="true"
+        slot="header-icon"
+      />
+      <h2 slot="header">Privacy</h2>
 
       <h3>Data Collected</h3>
       <ul>

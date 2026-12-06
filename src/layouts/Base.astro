@@ -47,7 +47,7 @@ const canonicalUrl = new URL(
   >
     <SiteHeader activeCategories={initialCategories} />
     <main id="main" tabindex="-1">
-      {title && <h1 class="wa-visually-hidden">{title}</h1>}
+      {title && <h1 class="sr-only">{title}</h1>}
       <slot />
     </main>
     <SiteFooter />

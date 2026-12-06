@@ -67,15 +67,15 @@ const jsonLd = {
     <button type="button" class="item-tap-target" aria-pressed="false"
       >{item.name}</button
     >
+  </h3>
     {
       [...(item.tags ?? [])]
         .sort((a, b) => tagOrder.indexOf(a) - tagOrder.indexOf(b))
         .map((tag) => {
           const t = tags[tag];
-          return t ? <EntryTag label={t.label} icon={t.icon} /> : null;
+          return t ? <EntryTag label={t.label} icon={t.icon} slot='header-extra' /> : null;
         })
     }
-  </h3>
   {item.description && <p>{item.description}</p>}
   {
     loc && locLine && (

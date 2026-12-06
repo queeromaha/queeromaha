@@ -7,8 +7,11 @@ const { class: className, ...attrs } = Astro.props
 
 <article class:list={["card", className]} {...attrs}>
   <header class="card-header">
+    <slot name="header-icon" />
     <slot name="header" />
-    <slot name="header-actions" />
+    <div class="card-header-extras">
+      <slot name="header-extra" />
+    </div>
   </header>
   <div class="card-body">
     <slot />
@@ -36,12 +39,6 @@ const { class: className, ...attrs } = Astro.props
       box-shadow:
         2px 2px 0 rgba(196, 181, 253, 0.15),
         3px 3px 0 rgba(196, 181, 253, 0.3);
-    }
-    :global(h2, h3) {
-      color: #6d28d9;
-      @media (prefers-color-scheme: dark) {
-        color: var(--dm-glow);
-      }
     }
   }
 
@@ -76,9 +73,29 @@ const { class: className, ...attrs } = Astro.props
   }
 
   .card-header {
+    display: flex;
+    flex-direction: row;
+    gap: 0.75rem;
+    align-items: center;
     border-bottom-width: 1px;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #6d28d9;
+    @media (prefers-color-scheme: dark) {
+      color: var(--dm-glow);
+    }
     :global(h2, h3) {
+      font-size: inherit;
       margin: 0;
+    }
+    .card-header-extras {
+      display: flex;
+      flex-direction: row;
+      gap: 0.25rem;
+      align-items: end;
+      &:empty {
+        display: none;
+      }
     }
   }
 
@@ -87,6 +104,17 @@ const { class: className, ...attrs } = Astro.props
     background-color: #ffffff;
     @media (prefers-color-scheme: dark) {
       background-color: var(--dm-dusk);
+    }
+    :global(h3) {
+      font-size: 1.05rem;
+      margin-block: 1.5rem 0.5rem;
+      color: #6d28d9;
+      @media (prefers-color-scheme: dark) {
+        color: var(--dm-glow);
+      }
+    }
+    :first-child {
+      margin-top: 0;
     }
   }
 
