@@ -138,6 +138,17 @@ const jsonLd = {
 
 <style>
   .item {
+    /* A click anywhere on the card toggles it, not just the name button. */
+    cursor: pointer;
+    /* Accent top edge. Doubled class so it outranks Card's own `border`
+       shorthand, which loads after this. Kept before
+       :hover so the hover border color still wins. */
+    &.card {
+      border-top: 2px solid #c4b5fd;
+      @media (prefers-color-scheme: dark) {
+        border-top-color: rgba(196, 181, 253, 0.4);
+      }
+    }
     @media (prefers-reduced-motion: no-preference) {
       transition: box-shadow 0.15s ease-out;
     }
