@@ -12,30 +12,26 @@ const redirectSeconds = 8
   description="The page you're looking for doesn't exist. Here's how to get back to the Queer Omaha directory."
   refresh={{ seconds: redirectSeconds, url: "/social" }}
 >
-  <section aria-label="Page not found">
-    <Card>
-      <Icon name="fa7-regular:compass" aria-hidden="true" slot="header-icon" />
-      <h2 slot="header">This page wandered off</h2>
-      <p>
-        We couldn't find that page. It may have moved, been renamed, or never
-        existed.
-      </p>
-      <p>
-        <BackLink class="not-found-cta" data-notfound-link>
-          Back to the directory
-        </BackLink>
-      </p>
-      <p
-        class="not-found-countdown"
-        data-notfound-countdown
-        aria-live="polite"
-        hidden
-      >
-        Taking you back to the directory in{" "}
-        <span data-notfound-seconds>{redirectSeconds}</span>…
-      </p>
-    </Card>
-  </section>
+  <Card>
+    <Icon name="fa7-regular:compass" aria-hidden="true" slot="header-icon" />
+    <h2 slot="header">This page wandered off</h2>
+    <p>
+      We couldn't find that page. It may have moved, been renamed, or never
+      existed.
+    </p>
+    <p>
+      <BackLink class="not-found-cta" data-notfound-link />
+    </p>
+    <p
+      class="not-found-countdown"
+      data-notfound-countdown
+      aria-live="polite"
+      hidden
+    >
+      Taking you back to the directory in{" "}
+      <span data-notfound-seconds>{redirectSeconds}</span>…
+    </p>
+  </Card>
 </Base>
 
 <script>
@@ -51,7 +47,9 @@ const redirectSeconds = 8
     background: #6d28d9;
     text-decoration: none;
     font-weight: 600;
-    transition: background 0.15s;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: background 0.15s;
+    }
     &,
     &:hover,
     &:focus {
