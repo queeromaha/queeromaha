@@ -76,9 +76,10 @@ const visibleItemListElements = visibleEntries.flatMap((entry) => {
     return (
       <section
         id={`section-${entry.id}`}
+        data-category-section={entry.id}
         aria-label={categoryMap[entry.id]?.label ?? entry.id}
       >
-        <h2 class="section-header" data-category-heading={entry.id}>
+        <h2 class="section-header">
           <Icon
             class="section-icon"
             name={categoryMap[entry.id]?.icon}
@@ -109,10 +110,17 @@ const visibleItemListElements = visibleEntries.flatMap((entry) => {
     display: flex;
     flex-direction: column;
     list-style: none;
+    padding: 0;
+    margin: 0;
     gap: 0.5rem;
 
-    li {
+    > li {
       margin: 0;
+      /* Filtering hides the card, not its <li>; drop the empty <li> so the
+         flex gap does not leave blank space where hidden cards were. */
+      &:has(> :global(.is-hidden)) {
+        display: none;
+      }
     }
   }
 
