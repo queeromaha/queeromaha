@@ -7,12 +7,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const config = unstable_readConfig({ config: join(ROOT, 'wrangler.jsonc') })
 
 describe('wrangler.jsonc', () => {
-    test('serves dist/ through the Worker on queeromaha.dev', () => {
+    test('serves dist/ through the Worker on queeromaha.net and .dev', () => {
         expect(config.name).toBe('queeromaha-net')
-        expect(config.routes).toContainEqual({
-            pattern: 'queeromaha.dev',
-            custom_domain: true,
-        })
+        expect(config.routes).toEqual([
+            { pattern: 'queeromaha.net', custom_domain: true },
+            { pattern: 'queeromaha.dev', custom_domain: true },
+        ])
         expect(config.assets?.directory).toBe('./dist')
         expect(config.assets?.binding).toBe('ASSETS')
         // Pages and form POSTs reach the Worker; built files skip it.
