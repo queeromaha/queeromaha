@@ -1,7 +1,6 @@
-// Blue/green (#367): production serves queeromaha.dev (green) while Netlify
-// keeps serving queeromaha.net (blue). The build still says queeromaha.net
-// everywhere (canonical, sitemap, webcal), so cutover is only adding a
-// queeromaha.net route once that zone is on Cloudflare.
+// Blue/green (#367, cutover #391): the Worker serves queeromaha.net and
+// queeromaha.dev. Netlify (blue) stays deployed as the rollback: drop the
+// queeromaha.net route and point the apex back at Netlify to undo.
 //
 // `bun run build` must run first: the assets are Astro's dist/, including
 // the generated _redirects. The deploy token's Worker and zones are read
@@ -41,7 +40,13 @@
             "!/*.html"
         ]
     },
-    "routes": [{ "pattern": "queeromaha.dev", "custom_domain": true }],
+    // A non-interactive deploy (CI) replaces any DNS record already on a
+    // custom domain's hostname, so the first deploy swaps queeromaha.net's
+    // Netlify record for the Worker.
+    "routes": [
+        { "pattern": "queeromaha.net", "custom_domain": true },
+        { "pattern": "queeromaha.dev", "custom_domain": true }
+    ],
     // FORMS_TO is a Worker secret (CI passes it with --secrets-file). The
     // destination is unrestricted here: Email Routing only delivers to the
     // zone's verified addresses, and the address stays out of git.
