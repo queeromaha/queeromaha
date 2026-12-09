@@ -267,3 +267,18 @@ items:
       city: Omaha
       neighborhood: North Omaha
     notes: Practices at Schenzel Community Center. Specific bouts not listed, this site is not for events. Contact ord.recruiter@gmail.com.
+  - name: The Bay
+    public: true
+    description: Pay-what-you-can youth creative hub with the city's only indoor skatepark. Free youth open skate and gaming Thursday to Saturday 3-8PM, plus skate school, beatmaking school and summer camps. Also runs Omaha Girls Rock.
+    links:
+      - label: Program Finder
+        url: https://www.thebay.org/program-finder/
+      - label: Website
+        url: https://www.thebay.org/locations/bay-oma/
+      - label: Facebook
+        url: https://www.facebook.com/thebayoma
+    location:
+      street: 6008 Maple St
+      city: Omaha
+      neighborhood: Benson
+    notes: Temporarily at Benson Community Center. Not explicitly queer, but a safe space for marginalized youth. Popsicle Skate Night (girls, femmes and nonbinary skaters, last Tuesday monthly 6-8PM) happens in the same skatepark with Popsicle Skate, Access Granted and the Women's Fund. Lincoln location at 2005 Y St.
