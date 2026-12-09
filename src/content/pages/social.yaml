@@ -173,6 +173,15 @@ items:
         url: https://discord.com/invite/M5JUCgY9c
     tags:
       - online
+  - name: TransLinc (Lincoln Discord)
+    public: true
+    description: Vettes Discord and IRL group for trans and enby Lincolnites. Send Signal message to @ <todo_confirm> foe vetting.
+    links:
+      - label: Signal
+        url: https://signal.me/todo-placeholder
+    tags:
+      - online
+    notes: POC Maggie, vetted via signal
   - name: River Daze Collective
     public: true
     description: Glass accessories for the discerning partaker. Puts on Art markets and swaps
