@@ -173,9 +173,9 @@ items:
         url: https://discord.com/invite/M5JUCgY9c
     tags:
       - online
-  - name: TransLinc (Lincoln Discord)
+  - name: TransLinc (Lincoln)
     public: true
-    description: Vettes Discord and IRL group for trans and enby Lincolnites. Send Signal message to @ <todo_confirm> foe vetting.
+    description: Vetted Discord and IRL group for trans and enby Lincolnites. Send Signal message to @ <todo_confirm> for vetting.
     links:
       - label: Signal
         url: https://signal.me/todo-placeholder
