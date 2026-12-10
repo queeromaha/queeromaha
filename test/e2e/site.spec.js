@@ -496,6 +496,9 @@ test('gear info box opens to reveal Privacy and Contact links, and re-tapping cl
     await expect(privacyLink).toBeVisible()
     await expect(contactLink).toBeVisible()
     await expect(githubLink).toBeVisible()
+    await expect(
+        page.locator('.utility-option', { hasText: 'Clothing requests' }),
+    ).toHaveAttribute('href', 'https://request.queeromaha.org/')
     await expect(privacyLink).toHaveAttribute('href', '/privacy')
     await expect(contactLink).toHaveAttribute('href', '/contact')
     await expect(githubLink).toHaveAttribute(
