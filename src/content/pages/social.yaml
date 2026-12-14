@@ -175,10 +175,10 @@ items:
       - online
   - name: TransLinc (Lincoln)
     public: true
-    description: Vetted Discord and IRL group for trans and enby Lincolnites. Send Signal message to @ <todo_confirm> for vetting.
+    description: Vetted Discord and IRL group for trans and enby Lincolnites. Send Signal message to @maggsnificent.26 for vetting.
     links:
       - label: Signal
-        url: https://signal.me/todo-placeholder
+        url: https://signal.org/download/
     tags:
       - online
     notes: POC Maggie, vetted via signal
