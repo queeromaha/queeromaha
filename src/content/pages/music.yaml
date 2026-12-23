@@ -115,7 +115,7 @@ items:
       city: Omaha
       neighborhood: Benson
   - name: The Sydney
-    public: true
+    public: false
     tags:
       - neutral-bathrooms
     description: Dive bar for local acts,burlesque shows and drag.
@@ -128,6 +128,7 @@ items:
       street: 5918 Maple St
       city: Omaha
       neighborhood: Benson
+    notes: closed Dec 2026 (RIP)
   - name: The Coven
     public: true
     tags:
