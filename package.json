@@ -61,9 +61,9 @@
     },
     "dependencies": {
         "@astrojs/sitemap": "^3.7.4",
-        "@fontsource-variable/karla": "^5.3.0",
-        "@fontsource-variable/space-grotesk": "^5.3.0",
-        "@fontsource/space-mono": "^5.3.0",
+        "@fontsource-variable/karla": "^5.3.1",
+        "@fontsource-variable/space-grotesk": "^5.3.1",
+        "@fontsource/space-mono": "^5.3.1",
         "@iconify-json/fa7-brands": "^1.2.4",
         "@iconify-json/fa7-regular": "^1.2.3",
         "@iconify-json/fa7-solid": "^1.2.5",
