@@ -1,0 +1,141 @@
+/* Element defaults for the tags this site uses. They sit in a cascade layer so
+   any theme.css or component rule wins, whatever its specificity. */
+@layer reset {
+    html {
+        tab-size: 4;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.6;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-font-smoothing: antialiased;
+        -webkit-text-size-adjust: none;
+        text-size-adjust: none;
+    }
+
+    blockquote,
+    details,
+    h1,
+    h2,
+    h3,
+    p,
+    ul {
+        margin: 0;
+
+        &:has(+ *) {
+            margin-block-end: 1.5rem;
+        }
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-weight: 600;
+        line-height: 1.2;
+        text-wrap: balance;
+    }
+
+    h1 {
+        font-size: 2.5625rem;
+    }
+
+    h2 {
+        font-size: 2rem;
+    }
+
+    h3 {
+        font-size: 1.5625rem;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    ul {
+        padding: 0;
+        list-style: disc;
+    }
+
+    li {
+        margin-inline-start: 1.125em;
+    }
+
+    ul > li::marker {
+        color: color-mix(in oklch, currentColor 40%, transparent);
+    }
+
+    strong {
+        font-weight: 600;
+    }
+
+    a {
+        text-decoration: underline dotted
+            color-mix(in oklab, currentColor 70%, transparent);
+        text-decoration-thickness: 0.09375em;
+        text-underline-offset: 0.125em;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    :is(a, button, input, summary, textarea):focus-visible {
+        outline: 3px solid var(--focus-ring-color);
+        outline-offset: 1px;
+    }
+
+    svg {
+        max-width: 100%;
+        height: auto;
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    label {
+        display: inline-block;
+        line-height: 1.2;
+    }
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: round(2.7em, 1px);
+        font-family: inherit;
+        vertical-align: middle;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    input {
+        height: round(2.7em, 1px);
+        font-family: inherit;
+        line-height: 1.2;
+    }
+
+    textarea {
+        font-family: inherit;
+        line-height: 1.6;
+        vertical-align: middle;
+    }
+
+    label + :is(input, textarea) {
+        margin-block-start: 0.5em;
+    }
+}

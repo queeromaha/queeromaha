@@ -42,7 +42,6 @@
         "lint:actions": "./scripts/lint-actions.sh",
         "format": "biome check --write . && bun scripts/format-yaml.ts",
         "generate:favicons": "bun run scripts/generate-favicons.ts",
-        "commit": "bunx opencommit",
         "changelog": "git-cliff -o CHANGELOG.md",
         "changelog:unreleased": "git-cliff --unreleased",
         "generate:og-image": "bun scripts/generate-og-image.ts"
@@ -58,14 +57,13 @@
     "author": "Tara <1711810+taraxvoid@users.noreply.github.com>",
     "license": "MIT",
     "engines": {
-        "bun": ">=1.4.0"
+        "bun": ">=1.5.0"
     },
     "dependencies": {
         "@astrojs/sitemap": "^3.7.4",
-        "@awesome.me/webawesome": "^3.12.0",
-        "@fontsource-variable/karla": "^5.3.0",
-        "@fontsource-variable/space-grotesk": "^5.3.0",
-        "@fontsource/space-mono": "^5.3.0",
+        "@fontsource-variable/karla": "^5.3.1",
+        "@fontsource-variable/space-grotesk": "^5.3.1",
+        "@fontsource/space-mono": "^5.3.1",
         "@iconify-json/fa7-brands": "^1.2.4",
         "@iconify-json/fa7-regular": "^1.2.3",
         "@iconify-json/fa7-solid": "^1.2.5",
@@ -78,28 +76,30 @@
     "devDependencies": {
         "@astrojs/check": "0.9.12",
         "@axe-core/playwright": "^4.13.0",
-        "@biomejs/biome": "^2.6.9",
+        "@biomejs/biome": "^2.6.11",
         "@fontsource/karla": "^5.3.0",
         "@fontsource/space-grotesk": "^5.3.0",
         "@lizenz/checker": "^0.0.2",
         "@netlify/edge-functions": "^3.0.8",
         "@playwright/test": "^1.63.0",
-        "@posthog/cli": "^0.18.0",
+        "hog": "^1.3.4",
         "@socketsecurity/bun-security-scanner": "^1.1.2",
-        "@taraxvoid/voidflow": "^1.8.0",
+        "@taraxvoid/voidflow": "^1.16.0",
         "@types/bun": "^1.4.1",
         "favicons": "^7.3.1",
         "happy-dom": "^21.0.4",
         "npm-run-all2": "^9.0.3",
-        "satori": "^0.46.0",
+        "satori": "^0.67.0",
         "sharp": "^0.35.5",
         "typescript": "^6.0.3",
-        "vitest": "^4.1.11",
-        "wrangler": "4.152.0",
+        "vitest": "^5.1.2",
+        "wrangler": "4.176.0",
         "yaml": "^2.9.0"
     },
     "overrides": {
-        "shell-quote": "^1.11.0",
-        "basic-ftp": "6.2.3"
+        "shell-quote": "^1.12.0",
+        "basic-ftp": "6.2.6",
+        "domutils": "^4.1.2",
+        "parse5": "^8.1.1"
     }
 }

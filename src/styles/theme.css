@@ -1,11 +1,12 @@
-@import url("../../node_modules/@awesome.me/webawesome/dist/styles/webawesome.css");
+@import url("./reset.css");
 @import url("../../node_modules/@fontsource-variable/space-grotesk/index.css");
 @import url("../../node_modules/@fontsource-variable/karla/index.css");
 @import url("../../node_modules/@fontsource/space-mono/latin-400.css");
 @import url("../../node_modules/@fontsource/space-mono/latin-700.css");
 
 :root {
-    --wa-focus-ring-color: #c4b5fd;
+    color-scheme: light;
+    --focus-ring-color: #7c3aed;
     -webkit-tap-highlight-color: rgba(196, 181, 253, 0.35);
     scroll-padding-top: var(--header-height, 7.5rem);
     --font-display: "Space Grotesk Variable", "Space Grotesk", sans-serif;
@@ -146,15 +147,10 @@ footer {
 }
 
 .utility-box {
-    /* Same "reset Web Awesome details styling" story as .suggestion-box
-       and .calendar-box (see comment on .suggestion-box). position:
-       relative makes this the containing block for .utility-box-panel's
-       position: absolute below, so the panel anchors to this pill's own
-       box regardless of anything else in the footer row. */
+    /* The containing block for .utility-box-panel's position: absolute
+       below, so the panel anchors to this pill's own box regardless of
+       anything else in the footer row. */
     position: relative;
-    background: transparent;
-    border: none;
-    padding: 0;
     margin: 0;
     flex-shrink: 0;
 }
@@ -274,12 +270,8 @@ footer a:hover {
 
 .suggestion-box {
     order: 2;
-    /* Web Awesome's native.css gives every <details> a white "panel"
-       background, border, and padding by default - reset it so the
-       footer's purple background shows through, including its
-       margin-bottom: 24px (margin: 0 first, then margin-left: auto -
-       not the margin-left shorthand alone, which would leave that 24px
-       in place and misalign the pill vertically against .calendar-box).
+    /* margin: 0 clears the bottom margin reset.css gives <details>, which
+       would misalign the pill vertically against .calendar-box.
        margin-left: auto consumes all remaining free space on the left,
        tucking the pill against .footer-separator-right (and the GitHub
        icon beyond it) instead of centering it between the two
@@ -293,9 +285,6 @@ footer a:hover {
        regardless of state, so there's nothing left to chase with `order`
        or margin tricks. */
     position: relative;
-    background: transparent;
-    border: none;
-    padding: 0;
     margin: 0;
     margin-left: auto;
 }
@@ -323,6 +312,8 @@ footer a:hover {
 }
 
 summary.footer-pill-btn {
+    /* The default ring is too dark to see on the violet footer. */
+    --focus-ring-color: #c4b5fd;
     list-style: none;
     cursor: pointer;
     justify-content: center;
@@ -334,14 +325,6 @@ summary.footer-pill-btn {
 }
 
 summary.footer-pill-btn::-webkit-details-marker {
-    display: none;
-}
-
-/* Web Awesome also adds an auto chevron after the summary; the
-   lightbulb/calendar icons already signal what these are, so drop it. */
-.suggestion-box summary::after,
-.calendar-box summary::after,
-.utility-box summary::after {
     display: none;
 }
 
@@ -620,21 +603,14 @@ summary.footer-pill-btn::-webkit-details-marker {
 }
 
 .calendar-box {
-    /* Same "reset Web Awesome details styling" story as .suggestion-box
-       (see comment there) - details/summary bring a default white panel
-       look that needs stripping so the footer's purple shows through.
-       Web Awesome's native.css also sets margin-bottom: 24px on <details>;
-       left unreset here (unlike .suggestion-box's margin: 0 auto), that
-       leaked margin pulled this pill ~12px out of vertical alignment with
-       the suggestion box under the footer's align-items: center.
+    /* margin: 0 clears the bottom margin reset.css gives <details>, which
+       would pull this pill out of vertical alignment with the suggestion
+       box under the footer's align-items: center.
 
        position: relative makes this the containing block for
        .calendar-box-panel-wrap's position: absolute (see comment on
        .suggestion-box for why this is what keeps the toggle from moving). */
     position: relative;
-    background: transparent;
-    border: none;
-    padding: 0;
     margin: 0;
     flex-shrink: 0;
     padding-right: 0.5rem;
@@ -892,7 +868,7 @@ blockquote p {
         --dm-haze: #c9b8f0;
         --dm-glow: #c4b5fd;
         --dm-moonlight: #f3edff;
-        --wa-focus-ring-color: var(--dm-glow);
+        --focus-ring-color: var(--dm-glow);
         color-scheme: dark;
     }
 

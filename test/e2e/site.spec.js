@@ -96,13 +96,10 @@ test('switching top-level category clears active tags', async ({ page }) => {
 test('calendar and suggestion box stay on the same row on mobile', async ({
     page,
 }) => {
-    // Regression test: Web Awesome's native.css puts a margin-bottom: 24px
-    // on every <details>. .calendar-box resets it via `margin: 0`, but
-    // .suggestion-box previously reset it with the `margin: 0 auto`
-    // shorthand -- swapping that for a lone `margin-left: auto` (see
-    // theme.css) would let the 24px bottom margin leak back in, which
-    // align-items: center on the footer turns into a ~12px vertical
-    // offset between the two pills instead of a clean single row.
+    // Regression test: reset.css gives every <details> a bottom margin.
+    // .calendar-box and .suggestion-box both clear it with `margin: 0`;
+    // if either one stops doing so, align-items: center on the footer
+    // turns the leaked margin into a vertical offset between the pills.
     await page.setViewportSize({ width: 412, height: 839 })
     await page.goto('/social/')
 
@@ -1159,4 +1156,24 @@ test('contact form shows an error message on a failed submission', async ({
     await expect(page.locator('.contact-error')).toBeVisible()
     await expect(page.locator('.contact-error')).toContainText('Try again')
     await expect(page.locator('form[name="contact"]')).toBeAttached()
+})
+
+test('a tag tooltip shows on hover and focus, and Escape dismisses it', async ({
+    page,
+}) => {
+    await page.goto('/')
+    const tag = page.locator('.et').first()
+    const tooltip = tag.locator('.et-tooltip')
+    await expect(tooltip).toBeHidden()
+
+    await tag.hover()
+    await expect(tooltip).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toBeHidden()
+
+    await page.mouse.move(0, 0)
+    await tag.focus()
+    await expect(tooltip).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toBeHidden()
 })
