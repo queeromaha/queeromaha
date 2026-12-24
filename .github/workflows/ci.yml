@@ -76,6 +76,9 @@ jobs:
                   cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
                   token-fallback: ${{ vars.CF_TOKEN_FALLBACK }}
+                  # A run that waited on its review must not put an older commit
+                  # back once main has moved on.
+                  skip-stale: true
                   command: deploy --secrets-file ${{ runner.temp }}/worker-secrets.env --message ${{ github.sha }}
             - name: Remove Worker secrets
               if: always()
