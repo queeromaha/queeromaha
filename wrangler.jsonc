@@ -9,6 +9,9 @@
 {
     "$schema": "node_modules/wrangler/config-schema.json",
     "name": "queeromaha-net",
+    // The queeromaha account. A custom domain only attaches if its zone is in
+    // this same account; pinned so another login can't deploy elsewhere.
+    "account_id": "0c7d38ef823510f544ac4ecfc311badc",
     "main": "./worker/index.ts",
     "compatibility_date": "2026-10-20",
     "workers_dev": false,

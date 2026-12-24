@@ -9,6 +9,7 @@ const config = unstable_readConfig({ config: join(ROOT, 'wrangler.jsonc') })
 describe('wrangler.jsonc', () => {
     test('serves dist/ through the Worker on queeromaha.net and .dev', () => {
         expect(config.name).toBe('queeromaha-net')
+        expect(config.account_id).toBe('0c7d38ef823510f544ac4ecfc311badc')
         expect(config.routes).toEqual([
             { pattern: 'queeromaha.net', custom_domain: true },
             { pattern: 'queeromaha.dev', custom_domain: true },

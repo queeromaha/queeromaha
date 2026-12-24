@@ -61,7 +61,7 @@ Both serve the same build, which keeps `https://queeromaha.net` as its canonical
 - pushes to `main` deploy the Worker to production (GitHub environment `prod`)
 - non-draft pull requests get a Worker Preview named `pr-<number>`, linked in a PR comment and deleted when the PR closes (GitHub environment `preview`)
 
-Deploy tokens are scoped per Worker and minted by voidflow's `cf-tokens` from the fleet config in `taraxvoid/infra` (`cf-tokens.ts`): `prod` gets an environment secret `CLOUDFLARE_API_TOKEN`, Previews a repository secret of the same name. Both need a `CLOUDFLARE_ACCOUNT_ID` variable; `prod` also needs a `FORMS_TO` secret (the verified Email Routing address that form submissions go to). The Netlify GitHub app still deploys queeromaha.net and its own PR previews.
+Deploy tokens are scoped per Worker and minted by voidflow's `cf-tokens` from the fleet config in `taraxvoid/infra` (`cf-tokens.ts`): `prod` gets an environment secret `CLOUDFLARE_API_TOKEN`, Previews a repository secret of the same name. Both need a `CLOUDFLARE_ACCOUNT_ID` variable; `prod` also needs a `FORMS_TO` secret (the verified Email Routing address that form submissions go to). The Netlify GitHub app still builds the site (the rollback) and its own PR previews.
 
 ### Manually
 
