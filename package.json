@@ -42,7 +42,6 @@
         "lint:actions": "./scripts/lint-actions.sh",
         "format": "biome check --write . && bun scripts/format-yaml.ts",
         "generate:favicons": "bun run scripts/generate-favicons.ts",
-        "commit": "bunx opencommit",
         "changelog": "git-cliff -o CHANGELOG.md",
         "changelog:unreleased": "git-cliff --unreleased",
         "generate:og-image": "bun scripts/generate-og-image.ts"
