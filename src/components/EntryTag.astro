@@ -6,28 +6,35 @@ interface Props {
     icon: string
 }
 const { label, icon } = Astro.props
-const id = `et-${crypto.randomUUID()}`
 ---
 
-<span {id} class="et" title={label} role="img" aria-label={label} tabindex="0">
+<span class="et" role="img" aria-label={label} tabindex="0">
     <Icon name={icon} aria-hidden="true" />
+    <span class="et-tooltip" aria-hidden="true">{label}</span>
 </span>
-<wa-tooltip for={id} aria-hidden="true">
-    {label}
-</wa-tooltip>
 
 <script>
-    await Promise.all([
-        import("@awesome.me/webawesome/dist/components/tooltip/tooltip.js"),
-        customElements.whenDefined("wa-tooltip"),
-    ]);
-    const entryTags = document.querySelectorAll<HTMLSpanElement>(".et");
+    // CSS alone shows and hides the tooltip. This adds Escape to dismiss it
+    // without moving the pointer or focus (WCAG 1.4.13).
+    const entryTags = document.querySelectorAll<HTMLElement>(".et");
     for (const et of entryTags) {
-        et.removeAttribute("title");
+        const reset = () => delete et.dataset.dismissed;
+        et.addEventListener("pointerleave", reset);
+        et.addEventListener("blur", reset);
+    }
+    if (entryTags.length > 0) {
+        // On document because a hovered tag does not receive key events.
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            for (const et of entryTags) {
+                if (et.matches(":hover, :focus")) et.dataset.dismissed = "";
+            }
+        });
     }
 </script>
 <style>
     .et {
+        position: relative;
         font-size: inherit;
         color: #7c3aed;
         @media (prefers-color-scheme: dark) {
@@ -41,8 +48,38 @@ const id = `et-${crypto.randomUUID()}`
         border-radius: 4px;
     }
 
-    /* Hides wa-tooltip until web awesome script loads */
-    wa-tooltip:not(:defined) {
+    /* Opens downward, over its own card, so neither the sticky header nor a
+       neighbouring card can cover it. Right-aligned to the icon so it cannot
+       run off the right edge of a narrow screen. */
+    .et-tooltip {
         display: none;
+        position: absolute;
+        top: calc(100% + 0.25rem);
+        right: 0;
+        z-index: 1;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        background: #2e1065;
+        color: #fff;
+        font-family: var(--font-body);
+        font-size: 0.875rem;
+        line-height: 1.6;
+        white-space: nowrap;
+        @media (prefers-color-scheme: dark) {
+            background: var(--dm-moonlight);
+            color: var(--dm-nightfall);
+        }
+        /* Fills the gap to the icon so the pointer can move onto the tooltip
+           without closing it. */
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -0.25rem 0 auto;
+            height: 0.25rem;
+        }
+    }
+
+    .et:is(:hover, :focus):not([data-dismissed]) .et-tooltip {
+        display: block;
     }
 </style>
