@@ -24,7 +24,8 @@ export default {
         account: '0c7d38ef823510f544ac4ecfc311badc',
         adminTokenEnv: 'CF_TOKEN_ADMIN',
         envs: [
-            // The queeromaha-net Worker and queeromaha.dev from wrangler.jsonc.
+            // The queeromaha-net Worker and its routes (queeromaha.net, queeromaha.dev)
+            // from wrangler.jsonc.
             { env: 'prod' },
             // Worker Previews (pr-<number>) deploy no routes. The token is a
             // repository secret because the preview job reads it from a PR.

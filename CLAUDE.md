@@ -68,7 +68,7 @@ package.
 
 ## Architecture
 
-Static site built with **Astro**, served from Cloudflare Workers static assets with a small Worker in front (`worker/`), deployed with Wrangler (`wrangler.jsonc`, Worker `queeromaha-net`; the custom domain is queeromaha.dev for now). Mid blue/green cutover (#367): the Worker serves queeromaha.dev while Netlify (`netlify.toml`, `netlify/`) still serves queeromaha.net from the same build, whose canonical URL stays queeromaha.net. `bun run build` must run before any `wrangler` command. Deploy tokens are minted per Worker by voidflow's `cf-tokens` from `taraxvoid/infra`'s `cf-tokens.ts`, which reads the Worker name and routes from `wrangler.jsonc` on main, so renaming the Worker or adding a route changes what the token needs. Content lives as plain YAML edited directly via git. Single layout at `src/layouts/Base.astro`.
+Static site built with **Astro**, served from Cloudflare Workers static assets with a small Worker in front (`worker/`), deployed with Wrangler (`wrangler.jsonc`, Worker `queeromaha-net`, custom domains queeromaha.net and queeromaha.dev). Since the #391 cutover the Worker serves both; Netlify (`netlify.toml`, `netlify/`) still builds the same site as the rollback target until it is retired. The canonical URL is queeromaha.net. `bun run build` must run before any `wrangler` command. Deploy tokens are minted per Worker by voidflow's `cf-tokens` from `taraxvoid/infra`'s `cf-tokens.ts`, which reads the Worker name and routes from `wrangler.jsonc` on main, so renaming the Worker or adding a route changes what the token needs. Content lives as plain YAML edited directly via git. Single layout at `src/layouts/Base.astro`.
 
 ### Content model
 
