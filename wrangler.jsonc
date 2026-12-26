@@ -1,5 +1,5 @@
-// Blue/green (#367): production serves queeromaha.dev (green) while Netlify
-// keeps serving queeromaha.net (blue). The build still says queeromaha.net
+// Blue/green (#367): production serves queeromaha.dev and queeromaha.org
+// (green) while Netlify keeps serving queeromaha.net (blue). The build still says queeromaha.net
 // everywhere (canonical, sitemap, webcal), so cutover is only adding a
 // queeromaha.net route once that zone is on Cloudflare.
 //
@@ -41,7 +41,10 @@
             "!/*.html"
         ]
     },
-    "routes": [{ "pattern": "queeromaha.dev", "custom_domain": true }],
+    "routes": [
+        { "pattern": "queeromaha.dev", "custom_domain": true },
+        { "pattern": "queeromaha.org", "custom_domain": true }
+    ],
     // FORMS_TO is a Worker secret (CI passes it with --secrets-file). The
     // destination is unrestricted here: Email Routing only delivers to the
     // zone's verified addresses, and the address stays out of git.

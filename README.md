@@ -49,7 +49,7 @@ bun run dev
 
 Hosting is moving from Netlify to Cloudflare Workers ([#367](https://github.com/queeromaha/queeromaha/issues/367)) as a blue/green cutover:
 
-- **Green:** a Worker on [queeromaha.dev](https://queeromaha.dev) serving `dist/` as static assets, Worker `queeromaha-net`, deployed with [Wrangler](https://developers.cloudflare.com/workers/wrangler/) (`wrangler.jsonc`). The Worker (`worker/`) handles the contact and Suggestion Box form POSTs (emailed through Cloudflare Email Routing) and `Accept: text/markdown` negotiation.
+- **Green:** a Worker on [queeromaha.dev](https://queeromaha.dev) and [queeromaha.org](https://queeromaha.org) serving `dist/` as static assets, Worker `queeromaha-net`, deployed with [Wrangler](https://developers.cloudflare.com/workers/wrangler/) (`wrangler.jsonc`). The Worker (`worker/`) handles the contact and Suggestion Box form POSTs (emailed through Cloudflare Email Routing) and `Accept: text/markdown` negotiation.
 - **Blue:** Netlify keeps serving queeromaha.net (`netlify.toml`, `netlify/`) until cutover.
 
 Both serve the same build, which keeps `https://queeromaha.net` as its canonical URL.
