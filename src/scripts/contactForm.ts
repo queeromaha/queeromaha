@@ -1,4 +1,7 @@
+import { initTurnstile } from './turnstile.ts'
+
 function initSubmitHandler(form: HTMLFormElement) {
+    const resetTurnstile = initTurnstile(form)
     form.addEventListener('submit', async (e) => {
         e.preventDefault()
         const data = new URLSearchParams(
@@ -20,11 +23,15 @@ function initSubmitHandler(form: HTMLFormElement) {
                 thanks.textContent = 'Thanks! We got your message.'
                 form.replaceWith(thanks)
             } else {
+                resetTurnstile()
                 showError(
-                    'Something went wrong. Try again or email us directly.',
+                    res.status === 403
+                        ? "We couldn't check that you're human. Wait a moment and try again."
+                        : 'Something went wrong. Try again or email us directly.',
                 )
             }
         } catch {
+            resetTurnstile()
             showError(
                 'Something went wrong. Check your connection and try again.',
             )
@@ -50,5 +57,3 @@ function init() {
 if (document.readyState === 'loading')
     document.addEventListener('DOMContentLoaded', init)
 else init()
-
-export {}

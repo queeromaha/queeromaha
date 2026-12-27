@@ -94,7 +94,7 @@ Zod schemas live in `src/content.config.ts`. The `directory` collection uses the
 - `/[category]` - directory with that category pre-filtered (e.g. `/art`, `/spiritual`)
 - `/[category]/[item-slug]` - item permalink within a category
 - `/[...].md` - Markdown rendering of the same directory/filter/item routes (for LLM/agent consumption), served by `src/pages/[...filters].md.ts`
-- `/contact` - standalone contact form. Form POSTs (any path, `form-name` field) go to the Worker (`worker/forms.ts`), which checks the `bot-field` honeypot, rate-limits per IP, and emails the submission from forms@queeromaha.dev to the `FORMS_TO` secret via Email Routing. The `data-netlify` attributes stay for Netlify (blue) until cutover
+- `/contact` - standalone contact form. Form POSTs (any path, `form-name` field) go to the Worker (`worker/forms.ts`), which checks the `bot-field` honeypot, rate-limits per IP, verifies the Turnstile token (action = form name, hostname in `TURNSTILE_HOSTNAMES`, secret `TURNSTILE_SECRET`; widget loaded on first form focus by `src/scripts/turnstile.ts`), and emails the submission from forms@queeromaha.dev to the `FORMS_TO` secret via Email Routing. The `data-netlify` attributes stay for Netlify (blue) until cutover
 - `/privacy` - privacy policy
 - `/events.ics` - iCal feed generated from `recurring_events` across all items
 - `/llms.txt` - llms.txt service doc, advertised via a `Link: </llms.txt>; rel="service-doc"` response header

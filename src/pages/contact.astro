@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components'
 import BackLink from '#components/BackLink.astro'
 import Card from '#components/ui/Card.astro'
+import site from '#data/site.json'
 import Base from '#layouts/Base.astro'
 ---
 
@@ -48,6 +49,11 @@ import Base from '#layouts/Base.astro'
         required
         rows="5"
       ></textarea>
+      <div
+        data-turnstile
+        data-sitekey={site.turnstileSiteKey}
+        data-action="contact"
+      ></div>
       <button class="contact-submit" type="submit">
         <Icon
           name="fa7-regular:paper-plane"

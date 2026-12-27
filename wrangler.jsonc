@@ -42,6 +42,10 @@
         ]
     },
     "routes": [{ "pattern": "queeromaha.dev", "custom_domain": true }],
+    // Hostnames whose Turnstile tokens the forms accept. Local dev overrides
+    // this in .dev.vars.
+    "vars": { "TURNSTILE_HOSTNAMES": "queeromaha.dev,queeromaha.net" },
+    // TURNSTILE_SECRET is a Worker secret, passed like FORMS_TO.
     // FORMS_TO is a Worker secret (CI passes it with --secrets-file). The
     // destination is unrestricted here: Email Routing only delivers to the
     // zone's verified addresses, and the address stays out of git.

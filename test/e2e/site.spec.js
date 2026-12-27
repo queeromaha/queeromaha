@@ -1202,3 +1202,48 @@ test('a tag tooltip shows on hover and focus, and Escape dismisses it', async ({
     await page.keyboard.press('Escape')
     await expect(tooltip).toBeHidden()
 })
+
+test('Turnstile loads on form focus and resets after a failed submit', async ({
+    page,
+}) => {
+    // Stand-in for api.js: issues a token on render and on every reset.
+    await page.route('**/turnstile/v0/api.js*', (route) =>
+        route.fulfill({
+            contentType: 'text/javascript',
+            body: `let n = 0
+                window.turnstile = {
+                    render(el, o) {
+                        el.innerHTML = '<input type="hidden" name="cf-turnstile-response">'
+                        el.firstChild.value = o.action + '-' + ++n
+                        return 'w'
+                    },
+                    reset() {
+                        const i = document.querySelector('[name=cf-turnstile-response]')
+                        i.value = i.value.split('-')[0] + '-' + ++n
+                    },
+                }`,
+        }),
+    )
+    const bodies = []
+    await page.route('/', async (route) => {
+        if (route.request().method() === 'POST') {
+            bodies.push(new URLSearchParams(route.request().postData() ?? ''))
+            await route.fulfill({ status: 403 })
+        } else {
+            await route.continue()
+        }
+    })
+    await page.goto('/contact/')
+    const api = page.locator('script[src*="turnstile"]')
+    await expect(api).toHaveCount(0)
+
+    await page.fill('#contactEmail', 'test@example.com')
+    const token = page.locator('#contactForm [name=cf-turnstile-response]')
+    await expect(token).toHaveValue('contact-1')
+    await page.fill('#contactMessage', 'Hello there')
+    await page.click('.contact-submit')
+
+    await expect(page.locator('.contact-error')).toContainText('human')
+    await expect(token).toHaveValue('contact-2')
+    expect(bodies[0].get('cf-turnstile-response')).toBe('contact-1')
+})

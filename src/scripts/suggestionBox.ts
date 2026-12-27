@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from '#utils/motion.ts'
+import { initTurnstile } from './turnstile.ts'
 
 function initFocusOnOpen(details: HTMLDetailsElement, input: HTMLInputElement) {
     details.addEventListener('toggle', () => {
@@ -27,6 +28,7 @@ function initSubmitHandler(
     form: HTMLFormElement,
     sendButton: HTMLButtonElement,
 ) {
+    const resetTurnstile = initTurnstile(form)
     form.addEventListener('submit', async (e) => {
         e.preventDefault()
         const data = new URLSearchParams(
@@ -51,11 +53,15 @@ function initSubmitHandler(
                 // attribute) so it doesn't get removed by the swap above.
                 sendButton.remove()
             } else {
+                resetTurnstile()
                 showError(
-                    'Something went wrong. Try again or email us directly.',
+                    res.status === 403
+                        ? "We couldn't check that you're human. Wait a moment and try again."
+                        : 'Something went wrong. Try again or email us directly.',
                 )
             }
         } catch {
+            resetTurnstile()
             showError(
                 'Something went wrong. Check your connection and try again.',
             )

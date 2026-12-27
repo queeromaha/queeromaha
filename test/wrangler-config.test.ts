@@ -21,6 +21,12 @@ describe('wrangler.jsonc', () => {
         )
     })
 
+    test('accepts Turnstile tokens from the production hostnames only', () => {
+        expect(config.vars?.TURNSTILE_HOSTNAMES).toBe(
+            'queeromaha.dev,queeromaha.net',
+        )
+    })
+
     test('declares the form bindings the Worker reads, in Previews too', () => {
         for (const block of [config, config.previews]) {
             expect(
