@@ -69,7 +69,7 @@
         "@iconify-json/fa7-solid": "^1.2.5",
         "astro": "^7.5.3",
         "astro-icon": "^1.2.0",
-        "posthog-js": "^1.427.2",
+        "posthog-js": "^1.467.13",
         "rrule": "^2.8.1",
         "schema-dts": "^2.1.0"
     },
