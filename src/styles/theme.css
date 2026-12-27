@@ -128,15 +128,16 @@ footer {
 /* Sits between .calendar-box (order: 0, default) and .suggestion-box
    (order: 2) via this rule's own order: 1 - tighter against the
    calendar pill's outer side, leaving the roomier gap on the inner
-   side (toward .suggestion-box), matching .footer-separator-right's
-   same tighter-outer/roomier-inner treatment on its own side. */
+   side (toward .suggestion-box). */
 .footer-separator-left {
     margin-left: 0.2rem;
 }
 
+/* Even gaps on both sides, so the suggestion box and utility pills read as
+   one right-hand group. */
 .footer-separator-right {
     order: 3;
-    margin-right: 0.2rem;
+    margin-inline: 0.35rem;
 }
 
 .footer-nav {
@@ -158,8 +159,12 @@ footer {
 .utility-box summary.footer-pill-btn {
     /* Icon-only pill: wider side padding and a larger icon than before so
        it is a comfortable tap target, same height as its neighbours via
-       the shared min-height on summary.footer-pill-btn. */
-    padding: 0.3rem 0.85rem;
+       the shared min-height on summary.footer-pill-btn (no block padding,
+       or the icon would make the pill taller than that). flex, not
+       inline-flex: with no text in the pill, baseline alignment would set it
+       a couple of px higher than its neighbours. */
+    display: flex;
+    padding: 0 0.85rem;
 }
 
 .utility-box summary.footer-pill-btn svg {
@@ -177,8 +182,7 @@ footer {
     }
 
     .footer-separator-right {
-        margin-left: 0.4rem;
-        margin-right: 0.3rem;
+        margin-inline: 0.35rem;
     }
 }
 
@@ -192,8 +196,7 @@ footer {
     }
 
     .footer-separator-right {
-        margin-left: 0.15rem;
-        margin-right: 0.1rem;
+        margin-inline: 0.125rem;
     }
 
     .calendar-box {
@@ -206,7 +209,7 @@ footer {
     }
 
     .utility-box summary.footer-pill-btn {
-        padding: 0.3rem 0.5rem;
+        padding: 0 0.5rem;
     }
 
     .utility-box summary.footer-pill-btn svg {
@@ -283,7 +286,8 @@ footer a:hover {
        changes between closed and open. That's what actually fixes the
        toggle jumping: the pill's containing element is a fixed size
        regardless of state, so there's nothing left to chase with `order`
-       or margin tricks. */
+       or margin tricks. (Static at 400px and below, where the panel anchors
+       to the footer instead - see .suggestion-box-panel-wrap.) */
     position: relative;
     margin: 0;
     margin-left: auto;
@@ -370,6 +374,22 @@ summary.footer-pill-btn::-webkit-details-marker {
     width: min(300px, calc(100vw - 1.5rem));
     padding: 0.75rem;
     gap: 0.5rem;
+}
+
+/* The utility pill sits to the right of the suggestion box, so on narrow
+   screens a panel aligned to its own pill runs off the left edge. Anchor it
+   to the footer's right edge there instead: with .suggestion-box static, the
+   (positioned) footer is the containing block. Its top padding already
+   provides the gap that margin-bottom gives the other panels. */
+@media (max-width: 400px) {
+    .suggestion-box {
+        position: static;
+    }
+
+    .suggestion-box-panel-wrap {
+        right: 0.2rem;
+        margin-bottom: 0;
+    }
 }
 
 .utility-box-panel {

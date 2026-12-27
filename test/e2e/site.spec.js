@@ -227,6 +227,31 @@ test('calendar panel grows rightward from its own left edge; suggestion panel gr
     )
 })
 
+test('footer panels stay fully on-screen on narrow mobile', async ({
+    page,
+}) => {
+    // Regression test for #464: the suggestion panel aligned to its own
+    // pill, which the utility pill pushes left, so at 320px its left edge
+    // (label, input, Send button) was cut off.
+    for (const width of [320, 360, 375, 400, 401, 412]) {
+        await page.setViewportSize({ width, height: 700 })
+        await page.goto('/social/')
+
+        for (const [toggle, panel] of [
+            ['.calendar-box summary', '.calendar-box-panel-wrap'],
+            ['#suggestionBox summary', '.suggestion-box-panel-wrap'],
+            ['#utilityBox summary', '.utility-box-panel'],
+        ]) {
+            await page.locator(toggle).click()
+            const box = await page.locator(panel).boundingBox()
+            const label = `${panel} at ${width}px`
+            expect(box.x, label).toBeGreaterThanOrEqual(0)
+            expect(box.x + box.width, label).toBeLessThanOrEqual(width)
+            await page.locator(toggle).click()
+        }
+    }
+})
+
 test('suggestion box pill is tucked against the right separator, next to the utility gear icon', async ({
     page,
 }) => {
