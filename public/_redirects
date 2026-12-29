@@ -2,3 +2,10 @@
 /community         /social  301
 /friends  /social  301
 /about    /contact         301
+
+# Pages that were on queeromaha.org before this site, now on the request site.
+# 302 so they can come back here without browsers remembering the redirect.
+/request  https://request.queeromaha.org/  302
+/shops    https://request.queeromaha.org/shops  302
+/canary   https://request.queeromaha.org/canary  302
+/canary.txt       https://request.queeromaha.org/canary.txt  302

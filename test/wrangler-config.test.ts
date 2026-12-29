@@ -7,10 +7,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const config = unstable_readConfig({ config: join(ROOT, 'wrangler.jsonc') })
 
 describe('wrangler.jsonc', () => {
-    test('serves dist/ through the Worker on queeromaha.dev', () => {
+    test('serves dist/ through the Worker on queeromaha.dev and .org', () => {
         expect(config.name).toBe('queeromaha-net')
         expect(config.routes).toContainEqual({
             pattern: 'queeromaha.dev',
+            custom_domain: true,
+        })
+        expect(config.routes).toContainEqual({
+            pattern: 'queeromaha.org',
             custom_domain: true,
         })
         expect(config.assets?.directory).toBe('./dist')
