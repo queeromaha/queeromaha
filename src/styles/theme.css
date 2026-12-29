@@ -620,9 +620,19 @@ summary.footer-pill-btn::-webkit-details-marker {
     font-size: 0.95rem;
 }
 
-.suggestion-error a,
 .contact-error a {
     color: inherit;
+}
+
+/* Undo the footer's own link style: padded, no underline, white on hover. */
+.suggestion-error a {
+    &,
+    &:hover,
+    &:focus {
+        padding: 0;
+        color: inherit;
+        text-decoration: underline;
+    }
 }
 
 .suggestion-thanks {
