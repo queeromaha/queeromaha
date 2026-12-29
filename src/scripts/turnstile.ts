@@ -42,7 +42,9 @@ function loadApi(): Promise<TurnstileApi> {
             if (window.turnstile) resolve(window.turnstile)
             else fail('turnstile missing')
         })
-        script.addEventListener('error', () => fail('turnstile blocked'))
+        script.addEventListener('error', () => {
+            fail('turnstile blocked')
+        })
         document.head.append(script)
     })
     return loading
@@ -59,6 +61,7 @@ export type Turnstile = {
 export function initTurnstile(form: HTMLFormElement): Turnstile {
     const slot = form.querySelector<HTMLElement>('[data-turnstile]')
     let rendering: Promise<void> | undefined
+    let renderFailed = false
     let widgetId: string | undefined
     let token = ''
     let challengeVisible = false
@@ -89,29 +92,24 @@ export function initTurnstile(form: HTMLFormElement): Turnstile {
         widgetId = id
     }
 
-    /** Renders once; after a failure the next call tries again. */
-    function render(): Promise<void> {
-        rendering ??= renderWidget().catch((e) => {
+    /** Renders once; after a failure the next focus or submit tries again. */
+    function render() {
+        if (rendering) return
+        renderFailed = false
+        rendering = renderWidget().catch(() => {
             rendering = undefined
-            throw e
+            renderFailed = true
         })
-        return rendering
     }
 
-    form.addEventListener('focusin', () => {
-        // Submitting retries a failed load.
-        render().catch(() => {})
-    })
+    form.addEventListener('focusin', render)
 
     return {
         async waitForToken() {
-            let failed = false
             let revealed = false
-            render().catch(() => {
-                failed = true
-            })
+            render()
             const start = performance.now()
-            while (!token && !failed) {
+            while (!token && !renderFailed) {
                 const limit = challengeVisible
                     ? CHALLENGE_WAIT_MS
                     : TOKEN_WAIT_MS
