@@ -9,6 +9,9 @@ const NETLIFY = 13473
 export default {
     kind: 'site',
     rulesets: {
+        environments: {
+            prod: { tiers: ['main'], reviewers: ['taraxvoid'] },
+        },
         mergeQueue: true,
         bypass: {
             main: [
