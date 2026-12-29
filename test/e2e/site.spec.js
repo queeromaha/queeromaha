@@ -1,5 +1,58 @@
 import { expect, test } from '@playwright/test'
 
+/**
+ * Stand-in for Turnstile's api.js. Each render and reset issues a numbered
+ * token (`contact-1`, `contact-2`) after `delay` ms, or never when it's null.
+ * `challenge` shows a box the size of the compact widget, as a visible
+ * challenge does.
+ */
+async function stubTurnstile(page, { delay = 0, challenge = false } = {}) {
+    await page.route('**/turnstile/v0/api.js*', (route) =>
+        route.fulfill({
+            contentType: 'text/javascript',
+            body: `{
+                const delay = ${delay}
+                const widgets = {}
+                const issue = (id) => {
+                    const w = widgets[id]
+                    const token = w.options.action + '-' + ++w.count
+                    if (delay !== null)
+                        setTimeout(() => w.options.callback(token), delay)
+                }
+                window.turnstile = {
+                    render(el, options) {
+                        const id = options.action
+                        widgets[id] = { options, count: 0 }
+                        if (${challenge}) {
+                            el.innerHTML =
+                                '<div style="width:150px;height:140px"></div>'
+                            options['before-interactive-callback']()
+                        }
+                        issue(id)
+                        return id
+                    },
+                    reset: issue,
+                }
+            }`,
+        }),
+    )
+}
+
+/** Answers form POSTs with `statuses` in turn; returns the bodies received. */
+async function stubFormPosts(page, statuses) {
+    const bodies = []
+    await page.route('/', async (route) => {
+        if (route.request().method() !== 'POST') return route.continue()
+        const status = statuses[bodies.length] ?? 200
+        bodies.push(new URLSearchParams(route.request().postData() ?? ''))
+        await route.fulfill({ status })
+    })
+    return bodies
+}
+
+// No test talks to the real challenge service; a later stub overrides this.
+test.beforeEach(({ page }) => stubTurnstile(page))
+
 const pages = [
     { path: '/social/', titleContains: 'Queer' },
     // filter slug pages all share the directory title
@@ -1203,47 +1256,154 @@ test('a tag tooltip shows on hover and focus, and Escape dismisses it', async ({
     await expect(tooltip).toBeHidden()
 })
 
-test('Turnstile loads on form focus and resets after a failed submit', async ({
-    page,
-}) => {
-    // Stand-in for api.js: issues a token on render and on every reset.
-    await page.route('**/turnstile/v0/api.js*', (route) =>
-        route.fulfill({
-            contentType: 'text/javascript',
-            body: `let n = 0
-                window.turnstile = {
-                    render(el, o) {
-                        el.innerHTML = '<input type="hidden" name="cf-turnstile-response">'
-                        el.firstChild.value = o.action + '-' + ++n
-                        return 'w'
-                    },
-                    reset() {
-                        const i = document.querySelector('[name=cf-turnstile-response]')
-                        i.value = i.value.split('-')[0] + '-' + ++n
-                    },
-                }`,
-        }),
-    )
-    const bodies = []
-    await page.route('/', async (route) => {
-        if (route.request().method() === 'POST') {
-            bodies.push(new URLSearchParams(route.request().postData() ?? ''))
-            await route.fulfill({ status: 403 })
-        } else {
-            await route.continue()
-        }
-    })
+test('Turnstile loads on form focus, not before', async ({ page }) => {
     await page.goto('/contact/')
     const api = page.locator('script[src*="turnstile"]')
     await expect(api).toHaveCount(0)
+    await page.focus('#contactEmail')
+    await expect(api).toHaveCount(1)
+})
 
-    await page.fill('#contactEmail', 'test@example.com')
-    const token = page.locator('#contactForm [name=cf-turnstile-response]')
-    await expect(token).toHaveValue('contact-1')
-    await page.fill('#contactMessage', 'Hello there')
-    await page.click('.contact-submit')
+for (const { path, open, fill, send, prefix, form } of [
+    {
+        path: '/contact/',
+        fill: [
+            ['#contactEmail', 'test@example.com'],
+            ['#contactMessage', 'Hello there'],
+        ],
+        send: '.contact-submit',
+        prefix: '.contact',
+        form: 'contact',
+    },
+    {
+        path: '/social/',
+        open: '#suggestionBox summary',
+        fill: [['#suggestionMessage', 'Test suggestion']],
+        send: '.suggestion-submit',
+        prefix: '.suggestion',
+        form: 'suggest',
+    },
+]) {
+    const fillForm = async (page) => {
+        await page.goto(path)
+        if (open) await page.click(open)
+        for (const [field, value] of fill) await page.fill(field, value)
+    }
 
-    await expect(page.locator('.contact-error')).toContainText('human')
-    await expect(token).toHaveValue('contact-2')
-    expect(bodies[0].get('cf-turnstile-response')).toBe('contact-1')
+    test(`${form} form: a retry after a rejection sends a new token and clears the error`, async ({
+        page,
+    }) => {
+        const bodies = await stubFormPosts(page, [403, 200])
+        await fillForm(page)
+        await page.click(send)
+
+        const error = page.locator(`${prefix}-error`)
+        await expect(error).toContainText('human')
+        const email = error.getByRole('link')
+        await expect(email).toHaveAttribute('href', /^mailto:/)
+        await expect(email).toBeInViewport({ ratio: 1 })
+
+        await page.click(send)
+        await expect(page.locator(`${prefix}-thanks`)).toBeVisible()
+        await expect(error).toHaveCount(0)
+        expect(bodies.map((b) => b.get('cf-turnstile-response'))).toEqual([
+            `${form}-1`,
+            `${form}-2`,
+        ])
+    })
+
+    test(`${form} form: Send waits for a slow token and sends once`, async ({
+        page,
+    }) => {
+        await stubTurnstile(page, { delay: 1500 })
+        const bodies = await stubFormPosts(page, [200])
+        await fillForm(page)
+        await page.click(send)
+        await expect(page.locator(send)).toHaveAttribute(
+            'aria-disabled',
+            'true',
+        )
+        // Playwright won't click an aria-disabled button; a person can.
+        await page.locator(send).dispatchEvent('click')
+        expect(bodies).toHaveLength(0)
+
+        await expect(page.locator(`${prefix}-thanks`)).toBeVisible()
+        expect(bodies.map((b) => b.get('cf-turnstile-response'))).toEqual([
+            `${form}-1`,
+        ])
+    })
+
+    test(`${form} form: Send stops waiting for a token that never comes`, async ({
+        page,
+    }) => {
+        await page.clock.install()
+        await stubTurnstile(page, { delay: null })
+        const bodies = await stubFormPosts(page, [403])
+        await fillForm(page)
+        await page.click(send)
+        await page.clock.fastForward(9000)
+        await expect(page.locator(send)).toHaveAttribute(
+            'aria-disabled',
+            'true',
+        )
+        expect(bodies).toHaveLength(0)
+
+        await page.clock.fastForward(1500)
+        await expect(page.locator(`${prefix}-error`)).toContainText('human')
+        await expect(page.locator(send)).not.toHaveAttribute('aria-disabled')
+        expect(bodies[0].get('cf-turnstile-response')).toBe('')
+    })
+
+    for (const [failure, respond] of [
+        ['is blocked', (route) => route.abort()],
+        [
+            'loads without its API',
+            (route) =>
+                route.fulfill({ contentType: 'text/javascript', body: '' }),
+        ],
+    ]) {
+        test(`${form} form: Send reloads a Turnstile script that ${failure}`, async ({
+            page,
+        }) => {
+            let broken = true
+            let requests = 0
+            await page.route('**/turnstile/v0/api.js*', (route) => {
+                requests++
+                return broken ? respond(route) : route.fallback()
+            })
+            const bodies = await stubFormPosts(page, [403, 200])
+            await fillForm(page)
+            await page.click(send)
+            await expect(page.locator(`${prefix}-error`)).toBeVisible()
+            expect(bodies[0].get('cf-turnstile-response')).toBe('')
+
+            broken = false
+            const before = requests
+            await page.click(send)
+            await expect(page.locator(`${prefix}-thanks`)).toBeVisible()
+            expect(requests).toBe(before + 1)
+            expect(bodies[1].get('cf-turnstile-response')).toBe(`${form}-1`)
+        })
+    }
+}
+
+test('the suggestion panel scrolls instead of leaving a short screen', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 740, height: 330 })
+    await stubTurnstile(page, { delay: null, challenge: true })
+    await page.goto('/social/')
+    await page.click('#suggestionBox summary')
+
+    const panel = page.locator('.suggestion-box-panel-wrap')
+    // The challenge makes the content taller than the space above the footer.
+    await expect
+        .poll(() => panel.evaluate((el) => el.scrollHeight > el.clientHeight))
+        .toBe(true)
+    expect((await panel.boundingBox()).y).toBeGreaterThanOrEqual(0)
+
+    for (const selector of ['.suggestion-submit', '.suggestion-label']) {
+        await page.locator(selector).scrollIntoViewIfNeeded()
+        await expect(page.locator(selector)).toBeInViewport({ ratio: 1 })
+    }
 })

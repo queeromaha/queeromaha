@@ -1,57 +1,16 @@
-import { initTurnstile } from './turnstile.ts'
-
-function initSubmitHandler(form: HTMLFormElement) {
-    const resetTurnstile = initTurnstile(form)
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault()
-        const data = new URLSearchParams(
-            new FormData(form) as unknown as Record<string, string>,
-        )
-        data.set('form-name', 'contact')
-        try {
-            const res = await fetch('/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: data.toString(),
-            })
-            if (res.ok) {
-                window.posthog?.capture('contact_form_submitted')
-                const thanks = document.createElement('p')
-                thanks.className = 'contact-thanks'
-                thanks.textContent = 'Thanks! We got your message.'
-                form.replaceWith(thanks)
-            } else {
-                resetTurnstile()
-                showError(
-                    res.status === 403
-                        ? "We couldn't check that you're human. Wait a moment and try again."
-                        : 'Something went wrong. Try again or email us directly.',
-                )
-            }
-        } catch {
-            resetTurnstile()
-            showError(
-                'Something went wrong. Check your connection and try again.',
-            )
-        }
-
-        function showError(msg: string) {
-            const existing = form.parentElement?.querySelector('.contact-error')
-            if (existing) existing.remove()
-            const err = document.createElement('p')
-            err.className = 'contact-error'
-            err.textContent = msg
-            form.insertAdjacentElement('beforebegin', err)
-        }
-    })
-}
+import { initFormSubmit } from './formSubmit.ts'
 
 function init() {
     const form = document.querySelector<HTMLFormElement>('form[name="contact"]')
-    if (!form) return
-    initSubmitHandler(form)
+    const button = form?.querySelector<HTMLButtonElement>('.contact-submit')
+    if (!form || !button) return
+    initFormSubmit({
+        form,
+        button,
+        classPrefix: 'contact',
+        event: 'contact_form_submitted',
+        thanks: 'Thanks! We got your message.',
+    })
 }
 
 if (document.readyState === 'loading')

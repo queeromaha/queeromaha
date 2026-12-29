@@ -4,6 +4,8 @@
 // zone's Email Routing. The client scripts fetch with `Accept: */*` and only
 // read the status; a no-JS submit asks for HTML and gets a small page back.
 
+import site from '../src/data/site.json'
+
 export const FORMS_FROM = 'forms@queeromaha.dev'
 
 const SUGGESTION_MAX = 140
@@ -214,7 +216,7 @@ export async function handleForm(
         return reply(
             request,
             403,
-            "We couldn't check that you're human. Turn on JavaScript and try again.",
+            `We couldn't check that you're human. Email ${site.contactEmail} instead, or turn on JavaScript and try again.`,
         )
     }
 
