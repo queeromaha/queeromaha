@@ -28,8 +28,8 @@ jobs:
             pull-requests: read
         uses: taraxvoid/voidflow/.github/workflows/site-ci.yml@352c344ea79f45996dd5457e310c0259512e7a3b # v1.21.0
 
-    # Blue/green: this deploys green (the Worker on queeromaha.dev). Netlify
-    # still serves queeromaha.net until cutover.
+    # Deploys the Worker (queeromaha.net and queeromaha.dev). Netlify still
+    # builds the site as the rollback until it is retired.
     deploy:
         name: Deploy
         needs: validate
@@ -41,7 +41,7 @@ jobs:
         timeout-minutes: 15
         environment:
             name: prod
-            url: https://queeromaha.dev
+            url: https://queeromaha.net
         concurrency:
             group: deploy-prod
             cancel-in-progress: false

@@ -47,10 +47,10 @@ bun run dev
 
 ## Deployment
 
-Hosting is moving from Netlify to Cloudflare Workers ([#367](https://github.com/queeromaha/queeromaha/issues/367)) as a blue/green cutover:
+Hosting has moved from Netlify to Cloudflare Workers ([#367](https://github.com/queeromaha/queeromaha/issues/367), cutover [#391](https://github.com/queeromaha/queeromaha/issues/391)) as a blue/green cutover:
 
-- **Green:** a Worker on [queeromaha.dev](https://queeromaha.dev) serving `dist/` as static assets, Worker `queeromaha-net`, deployed with [Wrangler](https://developers.cloudflare.com/workers/wrangler/) (`wrangler.jsonc`). The Worker (`worker/`) handles the contact and Suggestion Box form POSTs (emailed through Cloudflare Email Routing) and `Accept: text/markdown` negotiation.
-- **Blue:** Netlify keeps serving queeromaha.net (`netlify.toml`, `netlify/`) until cutover.
+- **Green (live):** a Worker on [queeromaha.net](https://queeromaha.net) and [queeromaha.dev](https://queeromaha.dev) serving `dist/` as static assets, Worker `queeromaha-net`, deployed with [Wrangler](https://developers.cloudflare.com/workers/wrangler/) (`wrangler.jsonc`). The Worker (`worker/`) handles the contact and Suggestion Box form POSTs (emailed through Cloudflare Email Routing) and `Accept: text/markdown` negotiation.
+- **Blue (rollback):** Netlify still builds the site (`netlify.toml`, `netlify/`). To roll back, remove the queeromaha.net route from `wrangler.jsonc`, deploy, and point the queeromaha.net apex record back at Netlify.
 
 Both serve the same build, which keeps `https://queeromaha.net` as its canonical URL.
 
@@ -61,7 +61,7 @@ Both serve the same build, which keeps `https://queeromaha.net` as its canonical
 - pushes to `main` deploy the Worker to production (GitHub environment `prod`)
 - non-draft pull requests get a Worker Preview named `pr-<number>`, linked in a PR comment and deleted when the PR closes (GitHub environment `preview`)
 
-Deploy tokens are scoped per Worker and minted by voidflow's `cf-tokens` from the fleet config in `taraxvoid/infra` (`cf-tokens.ts`): `prod` gets an environment secret `CLOUDFLARE_API_TOKEN`, Previews a repository secret of the same name. Both need a `CLOUDFLARE_ACCOUNT_ID` variable; `prod` also needs a `FORMS_TO` secret (the verified Email Routing address that form submissions go to). The Netlify GitHub app still deploys queeromaha.net and its own PR previews.
+Deploy tokens are scoped per Worker and minted by voidflow's `cf-tokens` from the fleet config in `taraxvoid/infra` (`cf-tokens.ts`): `prod` gets an environment secret `CLOUDFLARE_API_TOKEN`, Previews a repository secret of the same name. Both need a `CLOUDFLARE_ACCOUNT_ID` variable; `prod` also needs a `FORMS_TO` secret (the verified Email Routing address that form submissions go to). The Netlify GitHub app still builds the site (the rollback) and its own PR previews.
 
 ### Manually
 
