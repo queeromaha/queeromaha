@@ -1,1 +1,4 @@
 FORMS_TO=your_email.biz
+# Turnstile widget secret; the widget must list localhost for local submits
+TURNSTILE_SECRET=
+TURNSTILE_HOSTNAMES=localhost,127.0.0.1

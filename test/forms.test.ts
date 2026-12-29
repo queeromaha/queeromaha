@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
     buildMessage,
     FORMS_FROM,
@@ -124,8 +124,26 @@ describe('buildMessage', () => {
 })
 
 describe('handleForm', () => {
+    // Siteverify echoes the token back as the action it was issued for.
+    beforeEach(() => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async (_url: string, init: RequestInit) => {
+                const action = (init.body as URLSearchParams).get('response')
+                return Response.json({
+                    success: true,
+                    action,
+                    hostname: 'queeromaha.dev',
+                })
+            }),
+        )
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
     const env = (overrides: Partial<FormsEnv> = {}): FormsEnv => ({
         FORMS_TO: 'admin@example.com',
+        TURNSTILE_SECRET: 'test-secret',
+        TURNSTILE_HOSTNAMES: 'queeromaha.dev',
         FORMS_RATE_LIMIT: { limit: async () => ({ success: true }) },
         ...overrides,
     })
@@ -143,7 +161,7 @@ describe('handleForm', () => {
     test('emails a valid suggestion', async () => {
         const send = vi.fn(async () => {})
         const res = await handleForm(
-            post('form-name=suggest&message=hi'),
+            post('form-name=suggest&message=hi&cf-turnstile-response=suggest'),
             env(),
             send,
         )
@@ -178,7 +196,7 @@ describe('handleForm', () => {
     test('returns 429 when rate limited', async () => {
         const send = vi.fn()
         const res = await handleForm(
-            post('form-name=suggest&message=hi'),
+            post('form-name=suggest&message=hi&cf-turnstile-response=suggest'),
             env({
                 FORMS_RATE_LIMIT: { limit: async () => ({ success: false }) },
             }),
@@ -192,7 +210,7 @@ describe('handleForm', () => {
         // The handler logs this on purpose; keep it out of test output.
         const error = vi.spyOn(console, 'error').mockImplementation(() => {})
         const res = await handleForm(
-            post('form-name=suggest&message=hi'),
+            post('form-name=suggest&message=hi&cf-turnstile-response=suggest'),
             env({ FORMS_TO: undefined }),
             vi.fn(),
         )
@@ -205,7 +223,7 @@ describe('handleForm', () => {
     test('returns 502 when sending fails', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {})
         const res = await handleForm(
-            post('form-name=suggest&message=hi'),
+            post('form-name=suggest&message=hi&cf-turnstile-response=suggest'),
             env(),
             async () => {
                 throw new Error('nope')
@@ -216,12 +234,72 @@ describe('handleForm', () => {
 
     test('answers a no-JS submit with an HTML page', async () => {
         const res = await handleForm(
-            post('form-name=suggest&message=hi', 'text/html'),
+            post(
+                'form-name=suggest&message=hi&cf-turnstile-response=suggest',
+                'text/html',
+            ),
             env(),
             async () => {},
         )
         expect(res.headers.get('content-type')).toContain('text/html')
         expect(await res.text()).toContain('href="/social/"')
+    })
+
+    test.each([
+        ['no token', ''],
+        ['a token for the other form', '&cf-turnstile-response=contact'],
+        ['an oversized token', `&cf-turnstile-response=${'x'.repeat(2049)}`],
+    ])('returns 403 for %s', async (_, token) => {
+        const send = vi.fn()
+        const res = await handleForm(
+            post(`form-name=suggest&message=hi${token}`),
+            env(),
+            send,
+        )
+        expect(res.status).toBe(403)
+        expect(send).not.toHaveBeenCalled()
+    })
+
+    test.each([
+        [
+            'a failed check',
+            { success: false, action: 'suggest', hostname: 'queeromaha.dev' },
+        ],
+        [
+            'another hostname',
+            { success: true, action: 'suggest', hostname: 'evil.example' },
+        ],
+    ])('returns 403 for %s', async (_, result) => {
+        vi.stubGlobal('fetch', async () => Response.json(result))
+        const res = await handleForm(
+            post('form-name=suggest&message=hi&cf-turnstile-response=suggest'),
+            env(),
+            vi.fn(),
+        )
+        expect(res.status).toBe(403)
+    })
+
+    test('fails closed when siteverify is unreachable', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        vi.stubGlobal('fetch', async () => {
+            throw new Error('offline')
+        })
+        const res = await handleForm(
+            post('form-name=suggest&message=hi&cf-turnstile-response=suggest'),
+            env(),
+            vi.fn(),
+        )
+        expect(res.status).toBe(403)
+    })
+
+    test('returns 503 when the Turnstile secret is missing', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        const res = await handleForm(
+            post('form-name=suggest&message=hi&cf-turnstile-response=suggest'),
+            env({ TURNSTILE_SECRET: undefined }),
+            vi.fn(),
+        )
+        expect(res.status).toBe(503)
     })
 
     test('rejects other encodings', async () => {

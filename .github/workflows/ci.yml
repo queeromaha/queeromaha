@@ -58,17 +58,22 @@ jobs:
             - uses: taraxvoid/voidflow/actions/bun-install@352c344ea79f45996dd5457e310c0259512e7a3b # v1.21.0
             - name: Build
               run: bun run build
-            # Deploys add secrets without deleting others, so FORMS_TO rides along
+            # Deploys add secrets without deleting others, so these ride along
             # on every deploy and a rotated value takes effect on the next one.
             - name: Write Worker secrets
               env:
                   FORMS_TO: ${{ secrets.FORMS_TO }}
+                  TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
               run: |
                   if [ -z "$FORMS_TO" ]; then
                     echo "::error::FORMS_TO secret is not set; deploying would blank the Worker's form destination" >&2
                     exit 1
                   fi
-                  (umask 077; printf 'FORMS_TO=%s\n' "$FORMS_TO" > "$RUNNER_TEMP/worker-secrets.env")
+                  if [ -z "$TURNSTILE_SECRET" ]; then
+                    echo "::error::TURNSTILE_SECRET is not set; the Worker would reject every form" >&2
+                    exit 1
+                  fi
+                  (umask 077; printf 'FORMS_TO=%s\nTURNSTILE_SECRET=%s\n' "$FORMS_TO" "$TURNSTILE_SECRET" > "$RUNNER_TEMP/worker-secrets.env")
             - name: Deploy
               uses: taraxvoid/voidflow/actions/cloudflare-deploy@352c344ea79f45996dd5457e310c0259512e7a3b # v1.21.0
               with:

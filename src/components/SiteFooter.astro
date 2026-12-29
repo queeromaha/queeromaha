@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components'
+import site from '#data/site.json'
 import CalendarBox from './CalendarBox.astro'
 ---
 
@@ -48,6 +49,12 @@ import CalendarBox from './CalendarBox.astro'
           <p class="suggestion-hint" id="suggestionHint">
             Up to 140 characters
           </p>
+          <div
+            data-turnstile
+            data-sitekey={site.turnstileSiteKey}
+            data-action="suggest"
+            data-size="compact"
+          ></div>
         </form>
       </div>
       <div class="suggestion-box-toggle-row">

@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from '#utils/motion.ts'
+import { initFormSubmit } from './formSubmit.ts'
 
 function initFocusOnOpen(details: HTMLDetailsElement, input: HTMLInputElement) {
     details.addEventListener('toggle', () => {
@@ -23,56 +24,6 @@ function initCharacterCounter(input: HTMLInputElement, hint: HTMLElement) {
     })
 }
 
-function initSubmitHandler(
-    form: HTMLFormElement,
-    sendButton: HTMLButtonElement,
-) {
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault()
-        const data = new URLSearchParams(
-            new FormData(form) as unknown as Record<string, string>,
-        )
-        data.set('form-name', 'suggest')
-        try {
-            const res = await fetch('/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: data.toString(),
-            })
-            if (res.ok) {
-                window.posthog?.capture('suggestion_submitted')
-                const thanks = document.createElement('p')
-                thanks.className = 'suggestion-thanks'
-                thanks.textContent = 'Thanks! We got your suggestion.'
-                form.replaceWith(thanks)
-                // Send lives outside the form (associated via the `form`
-                // attribute) so it doesn't get removed by the swap above.
-                sendButton.remove()
-            } else {
-                showError(
-                    'Something went wrong. Try again or email us directly.',
-                )
-            }
-        } catch {
-            showError(
-                'Something went wrong. Check your connection and try again.',
-            )
-        }
-
-        function showError(msg: string) {
-            const existing =
-                form.parentElement?.querySelector('.suggestion-error')
-            if (existing) existing.remove()
-            const err = document.createElement('p')
-            err.className = 'suggestion-error'
-            err.textContent = msg
-            form.insertAdjacentElement('beforebegin', err)
-        }
-    })
-}
-
 function init() {
     const details = document.querySelector<HTMLDetailsElement>('#suggestionBox')
     const form = details?.querySelector<HTMLFormElement>('form[name="suggest"]')
@@ -84,7 +35,13 @@ function init() {
 
     initFocusOnOpen(details, input)
     initCharacterCounter(input, hint)
-    initSubmitHandler(form, sendButton)
+    initFormSubmit({
+        form,
+        button: sendButton,
+        classPrefix: 'suggestion',
+        event: 'suggestion_submitted',
+        thanks: 'Thanks! We got your suggestion.',
+    })
 }
 
 if (document.readyState === 'loading')

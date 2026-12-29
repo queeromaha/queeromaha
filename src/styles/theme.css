@@ -374,6 +374,11 @@ summary.footer-pill-btn::-webkit-details-marker {
     width: min(300px, calc(100vw - 1.5rem));
     padding: 0.75rem;
     gap: 0.5rem;
+    /* A visible Turnstile challenge makes this taller than a phone in
+       landscape. The panel grows up from the fixed footer, where page
+       scrolling can't reach, so it scrolls itself instead. */
+    max-height: calc(100dvh - var(--footer-height, 4rem) - 0.5rem);
+    overflow-y: auto;
 }
 
 /* The utility pill sits to the right of the suggestion box, so on narrow
@@ -596,12 +601,38 @@ summary.footer-pill-btn::-webkit-details-marker {
     transform: translateY(2px);
 }
 
+/* Set while a submit is in flight (see formSubmit.ts). */
+.suggestion-submit,
+.contact-submit {
+    &[aria-disabled="true"] {
+        opacity: 0.6;
+        cursor: progress;
+    }
+}
+
 .suggestion-thanks,
 .suggestion-error {
+    /* `footer p` cuts text off after one line, which would hide the email. */
+    white-space: normal;
     margin: 0.5rem 0;
     padding: 0.5rem 0.75rem;
     border-radius: 6px;
     font-size: 0.95rem;
+}
+
+.contact-error a {
+    color: inherit;
+}
+
+/* Undo the footer's own link style: padded, no underline, white on hover. */
+.suggestion-error a {
+    &,
+    &:hover,
+    &:focus {
+        padding: 0;
+        color: inherit;
+        text-decoration: underline;
+    }
 }
 
 .suggestion-thanks {

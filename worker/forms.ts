@@ -1,8 +1,10 @@
 // Handles the contact and Suggestion Box form POSTs that Netlify Forms used
 // to take: same endpoint (any path, `form-name` field picks the form), same
-// `bot-field` honeypot. A valid submission is emailed to FORMS_TO through the
+// `bot-field` honeypot, plus a Turnstile check. A valid submission is emailed to FORMS_TO through the
 // zone's Email Routing. The client scripts fetch with `Accept: */*` and only
 // read the status; a no-JS submit asks for HTML and gets a small page back.
+
+import site from '../src/data/site.json'
 
 export const FORMS_FROM = 'forms@queeromaha.dev'
 
@@ -95,6 +97,9 @@ export function buildMessage(
 
 export type FormsEnv = {
     FORMS_TO?: string
+    TURNSTILE_SECRET?: string
+    /** Comma-separated hostnames a Turnstile token may come from. */
+    TURNSTILE_HOSTNAMES?: string
     FORMS_RATE_LIMIT: {
         limit(options: { key: string }): Promise<{ success: boolean }>
     }
@@ -102,6 +107,54 @@ export type FormsEnv = {
 
 /** Sends a raw message; the Worker wraps `cloudflare:email`'s EmailMessage. */
 export type Send = (from: string, to: string, raw: string) => Promise<void>
+
+const SITEVERIFY_URL =
+    'https://challenges.cloudflare.com/turnstile/v0/siteverify'
+const TOKEN_MAX = 2048
+
+/**
+ * Siteverify for one token. The widget's `data-action` is the form's name, so
+ * a token from one form can't be spent on the other. Fails closed.
+ */
+async function verifyTurnstile(
+    token: string,
+    action: Submission['form'],
+    ip: string | null,
+    env: FormsEnv & { TURNSTILE_SECRET: string },
+): Promise<boolean> {
+    const hostnames = (env.TURNSTILE_HOSTNAMES ?? '')
+        .split(',')
+        .map((h) => h.trim())
+        .filter(Boolean)
+    if (!token || token.length > TOKEN_MAX || hostnames.length === 0)
+        return false
+    const body = new URLSearchParams({
+        secret: env.TURNSTILE_SECRET,
+        response: token,
+    })
+    if (ip) body.set('remoteip', ip)
+    try {
+        const res = await fetch(SITEVERIFY_URL, {
+            method: 'POST',
+            body,
+            signal: AbortSignal.timeout(10_000),
+        })
+        if (!res.ok) throw new Error(`siteverify ${res.status}`)
+        const result = (await res.json()) as {
+            success?: boolean
+            action?: string
+            hostname?: string
+        }
+        return (
+            result.success === true &&
+            result.action === action &&
+            hostnames.includes(result.hostname ?? '')
+        )
+    } catch (e) {
+        console.error('turnstile siteverify failed', e)
+        return false
+    }
+}
 
 function wantsHtml(request: Request): boolean {
     return (request.headers.get('accept') ?? '').includes('text/html')
@@ -131,12 +184,15 @@ export async function handleForm(
     if (!type.startsWith('application/x-www-form-urlencoded')) {
         return reply(request, 415, 'Unsupported form encoding.')
     }
-    const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
-    const { success } = await env.FORMS_RATE_LIMIT.limit({ key: ip })
+    const ip = request.headers.get('cf-connecting-ip')
+    const { success } = await env.FORMS_RATE_LIMIT.limit({
+        key: ip ?? 'unknown',
+    })
     if (!success) {
         return reply(request, 429, 'Too many submissions. Try again soon.')
     }
-    const parsed = parseSubmission(new URLSearchParams(await request.text()))
+    const data = new URLSearchParams(await request.text())
+    const parsed = parseSubmission(data)
     if (!parsed.ok) return reply(request, 400, 'Something was missing.')
     // Bots that fill the honeypot get the same answer as people.
     if ('spam' in parsed) return reply(request, 200, 'Thanks!')
@@ -144,6 +200,24 @@ export async function handleForm(
     if (!env.FORMS_TO) {
         console.error('FORMS_TO is not set; form submission dropped')
         return reply(request, 503, 'Forms are not set up here yet.')
+    }
+    const { TURNSTILE_SECRET } = env
+    if (!TURNSTILE_SECRET) {
+        console.error('TURNSTILE_SECRET is not set; form submission dropped')
+        return reply(request, 503, 'Forms are not set up here yet.')
+    }
+    const human = await verifyTurnstile(
+        data.get('cf-turnstile-response') ?? '',
+        parsed.submission.form,
+        ip,
+        { ...env, TURNSTILE_SECRET },
+    )
+    if (!human) {
+        return reply(
+            request,
+            403,
+            `We couldn't check that you're human. Email ${site.contactEmail} instead, or turn on JavaScript and try again.`,
+        )
     }
 
     const raw = buildMessage(parsed.submission, env.FORMS_TO, {
